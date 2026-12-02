@@ -15,20 +15,20 @@ DEFAULT_MENU_NAME = "Convert to Markdown (.md)"
 
 
 def get_paths():
-    """Detect pythonw.exe and pdf_to_md.py paths."""
+    """Detect python.exe and pdf_to_md.py paths."""
     script_dir = os.path.dirname(os.path.abspath(__file__))
     target_script = os.path.join(script_dir, "pdf_to_md.py")
 
     if not os.path.exists(target_script):
         raise FileNotFoundError(f"Target script not found: {target_script}")
 
-    # Look for pythonw.exe in python directory to run silently without popping up cmd window
+    # Use python.exe so right-click opens a console window showing conversion progress
     python_dir = os.path.dirname(sys.executable)
-    pythonw = os.path.join(python_dir, "pythonw.exe")
-    if not os.path.exists(pythonw):
-        pythonw = sys.executable
+    python_exe = os.path.join(python_dir, "python.exe")
+    if not os.path.exists(python_exe):
+        python_exe = sys.executable
 
-    return pythonw, target_script
+    return python_exe, target_script
 
 
 def generate_reg_files(pythonw: str, target_script: str, menu_name: str = DEFAULT_MENU_NAME):
@@ -58,10 +58,11 @@ def generate_reg_files(pythonw: str, target_script: str, menu_name: str = DEFAUL
     add_reg_path = os.path.join(script_dir, "add_pdf_to_md_context_local.reg")
     remove_reg_path = os.path.join(script_dir, "remove_pdf_to_md_context.reg")
 
-    with open(add_reg_path, "w", encoding="utf-8") as f:
+    # Windows Registry Editor Version 5.00 requires UTF-16 LE with BOM for non-ASCII paths (e.g. CJK)
+    with open(add_reg_path, "w", encoding="utf-16", newline="") as f:
         f.write(add_reg_content)
 
-    with open(remove_reg_path, "w", encoding="utf-8") as f:
+    with open(remove_reg_path, "w", encoding="utf-8", newline="") as f:
         f.write(remove_reg_content)
 
     return add_reg_path, remove_reg_path

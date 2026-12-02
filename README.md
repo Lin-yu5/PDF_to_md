@@ -41,8 +41,8 @@ Designed for individuals, researchers, and enterprises handling sensitive docume
 
 #### 🪟 Windows:
 ```bash
-git clone https://github.com/your-username/pdf-to-md.git
-cd pdf-to-md
+git clone https://github.com/Lin-yu5/PDF_to_md.git
+cd PDF_to_md
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
@@ -50,8 +50,8 @@ pip install -r requirements.txt
 
 #### 🍎 macOS / Linux:
 ```bash
-git clone https://github.com/your-username/pdf-to-md.git
-cd pdf-to-md
+git clone https://github.com/Lin-yu5/PDF_to_md.git
+cd PDF_to_md
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt

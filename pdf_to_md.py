@@ -58,15 +58,47 @@ def clean_markdown_output(text: str, page_separators: bool = False) -> str:
     return text
 
 
+def _run_with_small_progress(total_pages: int, func, *args, **kwargs):
+    """Display a terminal progress bar for 1-4 page PDFs where pymupdf4llm skips its own bar."""
+    import threading
+    import time
+
+    stop_event = threading.Event()
+    width = 40
+
+    def _animate():
+        pct = 5
+        while not stop_event.is_set():
+            filled = int(width * pct / 100)
+            bar = "=" * filled + " " * (width - filled)
+            sys.stdout.write(f"\r[{bar}] Converting ({total_pages} page(s))...")
+            sys.stdout.flush()
+            if pct < 90:
+                pct += 5
+            stop_event.wait(0.12)
+
+    t = threading.Thread(target=_animate, daemon=True)
+    t.start()
+    try:
+        return func(*args, **kwargs)
+    finally:
+        stop_event.set()
+        t.join(timeout=1)
+        sys.stdout.write(f"\r[{'=' * width}] ({total_pages}/{total_pages}) Done!      \n")
+        sys.stdout.flush()
+
+
 def convert_with_pymupdf4llm(
     pdf_path: str,
     write_images: bool = False,
     image_path: Optional[str] = None,
     force_ocr: bool = False,
-    page_separators: bool = False
+    page_separators: bool = False,
+    show_progress: bool = False
 ) -> str:
     """Convert PDF to Markdown using PyMuPDF4LLM with local OCR support."""
     patch_rapidocr_none_safety()
+    import pymupdf
     import pymupdf4llm
 
     kwargs = {}
@@ -79,14 +111,27 @@ def convert_with_pymupdf4llm(
     if page_separators:
         kwargs["page_separators"] = True
 
+    use_small_bar = False
+    page_count = 0
+    # pymupdf4llm's ProgressBar writes to sys.stdout (None under pythonw.exe) and only runs for >= 5 pages
+    if show_progress and sys.stdout is not None:
+        with pymupdf.open(pdf_path) as doc:
+            page_count = len(doc)
+        if page_count >= 5:
+            kwargs["show_progress"] = True
+        else:
+            use_small_bar = True
+
     try:
-        content = pymupdf4llm.to_markdown(pdf_path, **kwargs)
+        if use_small_bar:
+            content = _run_with_small_progress(page_count, pymupdf4llm.to_markdown, pdf_path, **kwargs)
+        else:
+            content = pymupdf4llm.to_markdown(pdf_path, **kwargs)
         return clean_markdown_output(content, page_separators=page_separators)
     except TypeError as e:
         # If OCR fails on edge case, retry without image OCR
         logger.warning(f"OCR parsing exception: {e}. Retrying with plain text extraction...")
-        import fitz
-        doc = fitz.open(pdf_path)
+        doc = pymupdf.open(pdf_path)
         pages_text = [page.get_text() for page in doc]
         raw_text = "\n\n".join(pages_text)
         return clean_markdown_output(raw_text, page_separators=page_separators)
@@ -106,7 +151,8 @@ def convert_pdf_to_md(
     engine: str = "auto",
     write_images: bool = False,
     force_ocr: bool = False,
-    page_separators: bool = False
+    page_separators: bool = False,
+    show_progress: bool = False
 ) -> str:
     """
     Convert a single PDF file to Markdown.
@@ -117,6 +163,7 @@ def convert_pdf_to_md(
     :param write_images: Whether to extract and save images locally.
     :param force_ocr: Force OCR on all pages.
     :param page_separators: Insert page/slide dividers in Markdown.
+    :param show_progress: Show terminal progress bar when running interactively.
     :return: The converted markdown file path.
     """
     if not os.path.exists(pdf_path):
@@ -153,7 +200,8 @@ def convert_pdf_to_md(
                     write_images=write_images,
                     image_path=img_dir,
                     force_ocr=force_ocr,
-                    page_separators=page_separators
+                    page_separators=page_separators,
+                    show_progress=show_progress
                 )
             else:
                 content = eng_func(pdf_path)
@@ -306,7 +354,8 @@ def main():
                 engine=args.engine,
                 write_images=args.extract_images,
                 force_ocr=args.force_ocr,
-                page_separators=args.page_separators
+                page_separators=args.page_separators,
+                show_progress=not args.quiet
             )
             if not args.quiet:
                 print(f"[+] Converted: {input_pdf} -> {out_file}")

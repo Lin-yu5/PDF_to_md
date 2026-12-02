@@ -4,6 +4,24 @@
 
 ---
 
+## [v1.2.0] - 2026-12-02
+
+### ✨ 新增功能 (Features)
+- **終端機即時進度條（`pdf_to_md.py`）**：
+  - **5 頁以上 PDF**：自動啟用 `pymupdf4llm` 內建逐頁進度條，即時顯示解析與輸出進度。
+  - **1～4 頁 PDF**：新增 `_run_with_small_progress()` 動態進度條，短頁數與單頁掃描檔也能即時掌握轉換狀態。
+  - 完整相容 `-q` / `--quiet` 靜默模式與無主控台環境（`sys.stdout is None` 時自動停用）。
+- **右鍵選單可視化進度（`setup_context_menu.py`）**：
+  - 將 Windows 檔案總管右鍵選單改用 `python.exe` 執行，點擊轉換時會自動彈出終端機視窗顯示進度條。
+
+### 🛠️ 優化與修復 (Bug Fixes & Refinements)
+- **修正本機 `.reg` 檔案中文路徑編碼（`setup_context_menu.py`）**：
+  - 將產生的 `add_pdf_to_md_context_local.reg` 改為 Windows 登錄編輯程式規範的 `utf-16`（UTF-16 LE with BOM），避免路徑含中文字元時匯入登錄檔發生亂碼。
+- **更新專案文件倉庫連結（`README.md`、`README_zh.md`）**：
+  - 將 `git clone` 範例網址更新為 `https://github.com/Lin-yu5/PDF_to_md.git`。
+
+---
+
 ## [v1.1.0] - 2026-11-19
 
 ### 🎯 重點更新摘要
