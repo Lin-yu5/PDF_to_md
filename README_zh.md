@@ -183,6 +183,7 @@ options:
 ├── uninstall_context_menu.bat   # Windows 右鍵選單一鍵移除批次檔
 ├── add_pdf_to_md_context.reg    # 右鍵選單登錄檔模板
 ├── remove_pdf_to_md_context.reg # 移除右鍵選單登錄檔
+├── samples/                     # 測試用範例 PDF 與圖片檔
 ├── requirements.txt             # 依賴套件清單
 ├── CHANGELOG.md                 # 版本變更紀錄
 ├── .gitignore                   # Git 忽略設定

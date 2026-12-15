@@ -183,6 +183,7 @@ options:
 ├── uninstall_context_menu.bat   # 1-Click Windows context menu uninstaller
 ├── add_pdf_to_md_context.reg    # Generated registry file for context menu
 ├── remove_pdf_to_md_context.reg # Generated registry file to remove context menu
+├── samples/                     # Sample PDFs and image files for testing
 ├── requirements.txt             # Dependency specification
 ├── CHANGELOG.md                 # Release changelog
 ├── .gitignore                   # Git ignore rules
