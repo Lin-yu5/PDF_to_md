@@ -2,9 +2,9 @@
 
 [English](README.md) | [繁體中文](README_zh.md)
 
-輕量、高效能且注重隱私的本地端工具，可將 PDF 文件轉換為乾淨、適合大型語言模型 (LLM) 處理的 GitHub 風格 Markdown (GFM)。
+輕量、高效能且注重隱私的本地端工具，可將 PDF 文件轉換為乾淨、適合大型語言模型 (LLM) 與本地端 RAG 管線處理的 GitHub 風格 Markdown (GFM)。
 
-專為處理機密/敏感文件之個人、研究人員與企業打造——具備 **100% 本地離線執行**、**0 雲端 API 成本**，以及 **Windows 右鍵選單原生整合**。
+專為處理機密／敏感文件（如技術手冊、製程 SOP、學術文獻）之研究人員與企業打造——具備 **100% 本地離線執行**、**0 雲端 API 成本**，以及 **Windows 右鍵選單原生整合**。
 
 ---
 
@@ -13,9 +13,9 @@
 - **100% 本地端執行，保護資料隱私**：文件完全不離開您的電腦，無遙測、不發送外部網路請求，零資料外洩風險。
 - **零 API 費用**：無需申請或填入 OpenAI、Anthropic 或其他雲端 Vision API 金鑰，版面分析與 OCR 辨識完全在本機離線執行。
 - **自動離線 OCR 辨識**：掃描件與純圖片型 PDF 會透過本機 RapidOCR (ONNX 執行階段) 自動進行光學文字辨識。
-- **適合 LLM 的結構化 Markdown**：精準保留標題階層 (`#`, `##`, `###`)、表格 (`| 欄位1 | 欄位2 |`)、程式碼區塊、項目清單與多欄閱讀排版順序。
+- **適合 LLM／RAG 的結構化 Markdown**：精準保留標題階層 (`#`, `##`, `###`)、表格 (`| 欄位1 | 欄位2 |`)、程式碼區塊、項目清單與多欄閱讀排版順序，可直接銜接向量切塊（Chunking）與檢索流程。
 - **Windows 右鍵選單整合**：在 Windows 檔案總管的任何 PDF 上點選右鍵，即可一鍵完成轉換 (`轉換為 Markdown (.md)`)。
-- **靈活的命令列 (CLI) 與 VS Code 支援**：支援單檔轉換、自訂輸出路徑、批次處理，並已配置 VS Code 一鍵轉換建置工作。
+- **靈活的命令列 (CLI)**：支援單檔轉換、自訂輸出路徑、批次處理與圖片擷取。
 
 ---
 
@@ -83,19 +83,16 @@ python setup_context_menu.py --uninstall
 
 ### 🍎 macOS 使用者整合方式
 
-1. **VS Code 快捷鍵（最簡單跨平台方式）**：
-   - 用 VS Code 開啟此專案。
-   - 開啟或點擊任何 PDF 檔案，按下 **`Cmd + Shift + B`**，即可直接在同目錄生成 `.md`。
-2. **Mac Finder 右鍵快速動作 (Automator / 捷徑)**：
-   - 開啟 Mac 內建的「**Automator (自動操作)**」App，選擇「**快速動作 (Quick Action)**」。
-   - 設定「工作流程收到目前的：**PDF 檔案**」於「**Finder**」。
-   - 加入動作「**執行 Shell 工序指令 (Run Shell Script)**」，傳遞輸入選擇「**作為引數 (as arguments)**」：
-     ```bash
-     for f in "$@"; do
-         /usr/bin/python3 "/完整路徑/pdf_to_md.py" "$f"
-     done
-     ```
-   - 儲存為「**轉換為 Markdown**」即可在 Finder 右鍵選單的「快速動作」中一鍵轉換。
+- **Mac Finder 右鍵快速動作 (Automator / 捷徑)**：
+  - 開啟 Mac 內建的「**Automator (自動操作)**」App，選擇「**快速動作 (Quick Action)**」。
+  - 設定「工作流程收到目前的：**PDF 檔案**」於「**Finder**」。
+  - 加入動作「**執行 Shell 工序指令 (Run Shell Script)**」，傳遞輸入選擇「**作為引數 (as arguments)**」：
+    ```bash
+    for f in "$@"; do
+        /usr/bin/python3 "/完整路徑/pdf_to_md.py" "$f"
+    done
+    ```
+  - 儲存為「**轉換為 Markdown**」即可在 Finder 右鍵選單的「快速動作」中一鍵轉換。
 
 ---
 
@@ -167,11 +164,12 @@ options:
 
 ---
 
-## VS Code 快捷操作
+## 工程防呆與容錯設計
 
-本專案已包含 `.vscode` 設定檔：
-- 開啟或選取 PDF 檔案後，按下 **`Ctrl + Shift + B`** 即可在 VS Code 內一鍵轉換。
-- 按下 **`F5`** 可對 `pdf_to_md.py` 進行中斷點除錯。
+- **RapidOCR `NoneType` 防護**：修補上游 PyMuPDF4LLM 在純圖／空白頁無可辨識文字時拋出 `TypeError: 'NoneType' object is not iterable` 的異常。
+- **智慧雙引擎降級（Fallback）**：若 `pymupdf4llm` 遇到特殊文件解析失敗，自動降級改由 `markitdown` 完成文字擷取。
+- **OCR 誤判刪除線清理**：自動合併因掃描線或表格線交錯導致的偽刪除線斷字（`~~word~~`）。
+- **右鍵靜默錯誤記錄**：透過檔案總管背景執行失敗時，自動將錯誤堆疊寫入同目錄之 `convert_error.log`，方便除錯。
 
 ---
 
@@ -179,17 +177,18 @@ options:
 
 ```text
 .
-├── pdf_to_md.py                # 主轉換程式 (支援 CLI 與右鍵選單呼叫)
-├── setup_context_menu.py       # 右鍵選單註冊/反註冊工具
-├── install_context_menu.bat    # Windows 右鍵選單一鍵安裝批次檔
-├── uninstall_context_menu.bat  # Windows 右鍵選單一鍵移除批次檔
-├── add_pdf_to_md_context.reg   # 右鍵選單登錄檔模板
-├── remove_pdf_to_md_context.reg# 移除右鍵選單登錄檔
-├── requirements.txt            # 依賴套件清單
-├── .gitignore                  # Git 忽略設定
-├── LICENSE                     # MIT 開源授權條款
-├── README.md                   # 英文說明文件
-└── README_zh.md                # 繁體中文說明文件
+├── pdf_to_md.py                 # 主轉換程式 (支援 CLI 與右鍵選單呼叫)
+├── setup_context_menu.py        # 右鍵選單註冊／反註冊工具
+├── install_context_menu.bat     # Windows 右鍵選單一鍵安裝批次檔
+├── uninstall_context_menu.bat   # Windows 右鍵選單一鍵移除批次檔
+├── add_pdf_to_md_context.reg    # 右鍵選單登錄檔模板
+├── remove_pdf_to_md_context.reg # 移除右鍵選單登錄檔
+├── requirements.txt             # 依賴套件清單
+├── CHANGELOG.md                 # 版本變更紀錄
+├── .gitignore                   # Git 忽略設定
+├── LICENSE                      # MIT 開源授權條款
+├── README.md                    # 英文說明文件
+└── README_zh.md                 # 繁體中文說明文件
 ```
 
 ---
