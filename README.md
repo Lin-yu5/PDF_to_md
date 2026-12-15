@@ -2,9 +2,9 @@
 
 [English](README.md) | [繁體中文](README_zh.md)
 
-A lightweight, high-performance, and privacy-preserving tool to convert PDF documents into clean, LLM-ready GitHub-Flavored Markdown (GFM).
+A lightweight, high-performance, and privacy-preserving tool to convert PDF documents into clean, LLM-ready GitHub-Flavored Markdown (GFM) for **local RAG pipelines** and document intelligence workflows.
 
-Designed for individuals, researchers, and enterprises handling sensitive documents who want **100% offline processing**, **zero cloud API costs**, and **seamless Windows desktop integration**.
+Designed for researchers and enterprises handling confidential documents (such as technical manuals, manufacturing SOPs, and academic papers) who require **100% offline processing**, **zero cloud API costs**, and **seamless desktop integration**.
 
 ---
 
@@ -13,7 +13,7 @@ Designed for individuals, researchers, and enterprises handling sensitive docume
 - **100% Local & Privacy-First**: Documents never leave your machine. No telemetry, no external network requests, and zero data leakage.
 - **Zero API Costs**: No OpenAI, Anthropic, or cloud vision API keys required. All layout analysis and OCR run locally.
 - **Automatic Offline OCR**: Scanned PDFs and raster images are recognized automatically using local ONNX models via RapidOCR.
-- **LLM-Ready Markdown Structure**: Preserves hierarchical headers (`#`, `##`, `###`), tables (`| col | col |`), code blocks, bullet points, and multi-column reading flow.
+- **LLM & RAG-Ready Markdown Structure**: Preserves hierarchical headers (`#`, `##`, `###`), tables (`| col | col |`), code blocks, bullet points, and multi-column reading flow—ready for downstream chunking, embedding, and retrieval.
 - **Windows Explorer Context Menu**: Convert any PDF instantly by right-clicking it in Windows Explorer (`Convert to Markdown (.md)`).
 - **Flexible CLI**: Convert single documents, specify custom outputs, or batch convert multiple files via standard terminal commands.
 
@@ -81,21 +81,18 @@ Double-click `uninstall_context_menu.bat` or run:
 python setup_context_menu.py --uninstall
 ```
 
-### 🍎 macOS Integration Options
+### 🍎 macOS Integration Option
 
-1. **VS Code Task (Easiest Cross-Platform)**:
-   - Open this repo in VS Code.
-   - Open or focus on any `.pdf` file and press **`Cmd + Shift + B`** to generate `<filename>.md`.
-2. **Mac Finder Quick Action (via Automator)**:
-   - Open **Automator**, select **Quick Action**.
-   - Set workflow receives current: **PDF files** in **Finder**.
-   - Add action **Run Shell Script**, set Pass input: **as arguments**:
-     ```bash
-     for f in "$@"; do
-         /usr/bin/python3 "/path/to/pdf_to_md.py" "$f"
-     done
-     ```
-   - Save as `Convert to Markdown` to enable right-click Quick Action in Finder.
+- **Mac Finder Quick Action (via Automator)**:
+  - Open **Automator**, select **Quick Action**.
+  - Set workflow receives current: **PDF files** in **Finder**.
+  - Add action **Run Shell Script**, set Pass input: **as arguments**:
+    ```bash
+    for f in "$@"; do
+        /usr/bin/python3 "/path/to/pdf_to_md.py" "$f"
+    done
+    ```
+  - Save as `Convert to Markdown` to enable right-click Quick Action in Finder.
 
 ---
 
@@ -171,6 +168,7 @@ options:
 
 - **RapidOCR NoneType Guard**: Upstream PyMuPDF4LLM 2.1 contains an issue where images without extractable text cause `TypeError: 'NoneType' object is not iterable`. This codebase includes an active runtime guard ensuring graceful handling of purely graphic/blank pages.
 - **Smart Fallback**: If `pymupdf4llm` encounters an unhandled document exception, the tool automatically attempts fallback extraction through `markitdown`.
+- **OCR Strikethrough Artifact Cleanup**: Automatically rejoins words split by false-positive Markdown strikethrough (`~~word~~`) caused by intersecting scan or table lines.
 - **Silent Context Menu Error Logging**: If a background conversion invoked from File Explorer fails, an error traceback is written to `convert_error.log` in the target file's directory for easy troubleshooting.
 
 ---
@@ -179,17 +177,18 @@ options:
 
 ```text
 .
-├── pdf_to_md.py                # Main conversion script (CLI & context menu entrypoint)
-├── setup_context_menu.py       # Context menu installer/uninstaller script
-├── install_context_menu.bat    # 1-Click Windows context menu installer
-├── uninstall_context_menu.bat  # 1-Click Windows context menu uninstaller
-├── add_pdf_to_md_context.reg   # Generated registry file for context menu
-├── remove_pdf_to_md_context.reg# Generated registry file to remove context menu
-├── requirements.txt            # Dependency specification
-├── .gitignore                  # Git ignore rules
-├── LICENSE                     # MIT License
-├── README.md                   # Documentation (English)
-└── README_zh.md                # Documentation (Traditional Chinese)
+├── pdf_to_md.py                 # Main conversion script (CLI & context menu entrypoint)
+├── setup_context_menu.py        # Context menu installer/uninstaller script
+├── install_context_menu.bat     # 1-Click Windows context menu installer
+├── uninstall_context_menu.bat   # 1-Click Windows context menu uninstaller
+├── add_pdf_to_md_context.reg    # Generated registry file for context menu
+├── remove_pdf_to_md_context.reg # Generated registry file to remove context menu
+├── requirements.txt             # Dependency specification
+├── CHANGELOG.md                 # Release changelog
+├── .gitignore                   # Git ignore rules
+├── LICENSE                      # MIT License
+├── README.md                    # Documentation (English)
+└── README_zh.md                 # Documentation (Traditional Chinese)
 ```
 
 ---
